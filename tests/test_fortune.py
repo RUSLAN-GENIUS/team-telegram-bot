@@ -7,15 +7,15 @@ def test_normalize_reply_strips_spaces_and_casefolds():
     assert normalize_reply("  ДОБРЕ  ") == "добре"
 
 
-def test_good_reply_has_positive_reaction():
-    assert "Радий" in answer_reaction("Добре")
+def test_good_reply_matches_original_bot_response():
+    assert answer_reaction("Добре") == "О, чудово! 😎 Радий це чути!"
 
 
-def test_bad_reply_is_handled():
-    assert "Шкода" in answer_reaction("Погано")
+def test_bad_reply_matches_original_bot_response():
+    assert answer_reaction("Погано") == "Не сумуй! Все обов'язково налагодиться ❤️"
 
 
-def test_unknown_reply_returns_none():
+def test_unknown_reply_does_not_offer_the_game():
     assert answer_reaction("Інше") is None
 
 
@@ -31,7 +31,7 @@ def test_wheel_can_return_bot():
     ("winner", "expected"),
     [
         ("user", "Ти переміг"),
-        ("bot", "переміг бот"),
+        ("bot", "бот переміг"),
     ],
 )
 def test_winner_message(winner, expected):
