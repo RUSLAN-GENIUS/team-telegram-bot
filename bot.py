@@ -11,13 +11,7 @@ from telegram.ext import (
     filters,
 )
 
-from handlers import (
-    callback_handler,
-    play_command,
-    start_command,
-    text_handler,
-    wheel_command,
-)
+from handlers import callback_handler, help_command, start_command, text_handler
 
 
 def main() -> None:
@@ -31,8 +25,7 @@ def main() -> None:
 
     app = Application.builder().token(token).build()
     app.add_handler(CommandHandler("start", start_command))
-    app.add_handler(CommandHandler("play", play_command))
-    app.add_handler(CommandHandler("wheel", wheel_command))
+    app.add_handler(CommandHandler("help", help_command))
     app.add_handler(CallbackQueryHandler(callback_handler))
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, text_handler))
     app.run_polling()
