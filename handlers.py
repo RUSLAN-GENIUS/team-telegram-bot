@@ -9,8 +9,8 @@ from fortune import answer_reaction, spin_wheel, winner_message
 def game_offer_keyboard() -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(
         [[
-            InlineKeyboardButton("Так, граємо!", callback_data="play"),
-            InlineKeyboardButton("Не грати", callback_data="no_play"),
+            InlineKeyboardButton("Так, цікаво! 🎡", callback_data="play"),
+            InlineKeyboardButton("Ні, дякую", callback_data="no_play"),
         ]]
     )
 
@@ -24,7 +24,7 @@ def wheel_keyboard() -> InlineKeyboardMarkup:
 def again_keyboard() -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(
         [[
-            InlineKeyboardButton("Ще раз", callback_data="wheel"),
+            InlineKeyboardButton("🎡 Ще раз", callback_data="wheel"),
             InlineKeyboardButton("Завершити", callback_data="no_play"),
         ]]
     )
@@ -32,21 +32,14 @@ def again_keyboard() -> InlineKeyboardMarkup:
 
 async def start_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     await update.message.reply_text(
-        "Привіт! Напиши «Добре» або «Погано», і я відповім. "
-        "Після цього зможеш зіграти в окрему гру «Колесо фортуни»."
+        "Привіт! Як справи? Напиши «Добре» або «Погано»."
     )
 
 
-async def play_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     await update.message.reply_text(
-        "Хочеш зіграти в колесо фортуни?", reply_markup=game_offer_keyboard()
-    )
-
-
-async def wheel_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    winner = spin_wheel()
-    await update.message.reply_text(
-        winner_message(winner), reply_markup=again_keyboard()
+        "Напиши «Привіт», «Добре» або «Погано». "
+        "Після відповіді «Добре» чи «Погано» я запропоную секретну гру."
     )
 
 
@@ -55,21 +48,19 @@ async def text_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
     normalized = text.casefold()
 
     if normalized == "привіт":
-        await update.message.reply_text("Привіт! Як твої справи?")
+        await update.message.reply_text("Привіт! Як справи?")
         return
 
     reaction = answer_reaction(text)
     if reaction is not None:
         await update.message.reply_text(
-            f"{reaction}\n\nХочеш зіграти в окрему гру?",
+            reaction
+            + "\n\n🤫 До речі, хочеш зіграти в одну гру, про яку майже ніхто не знає?",
             reply_markup=game_offer_keyboard(),
         )
         return
 
-    await update.message.reply_text(
-        "Я поки розумію «Привіт», «Добре» та «Погано». "
-        "Спробуй одну з цих відповідей або команду /help."
-    )
+    await update.message.reply_text("Ну навіть не привітався, хамло! 😡")
 
 
 async def callback_handler(
@@ -80,11 +71,11 @@ async def callback_handler(
 
     if query.data == "play":
         await query.edit_message_text(
-            "Домовилися! Натискай кнопку, щоб запустити колесо.",
+            "🎡 У грі шанс перемоги 50/50. Натискай!",
             reply_markup=wheel_keyboard(),
         )
     elif query.data == "no_play":
-        await query.edit_message_text("Добре, можливо, зіграємо іншим разом!")
+        await query.edit_message_text("Гаразд, тоді іншим разом!")
     elif query.data == "wheel":
         winner = spin_wheel()
         await query.edit_message_text(
